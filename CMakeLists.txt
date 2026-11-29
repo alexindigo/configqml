@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(configqml VERSION 0.5.5 DESCRIPTION "Layered configuration for Qt" LANGUAGES CXX)
+project(configqml VERSION 0.5.6 DESCRIPTION "Layered configuration for Qt" LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -53,11 +53,11 @@ target_compile_options(configqml_core PRIVATE -Wall -Wextra -Wpedantic)
 option(CONFIGQML_BUILD_QML "Build the ConfigQml QML facade" ON)
 if(CONFIGQML_BUILD_QML)
     # QMetaObjectBuilder is a private ABI. Record and check its exact build identity.
-    set(CONFIGQML_PRIVATE_QT_VERSION "6.12.0")
+    set(CONFIGQML_PRIVATE_QT_VERSION "${Qt6Core_VERSION}")
     find_package(Qt6 ${CONFIGQML_PRIVATE_QT_VERSION} EXACT REQUIRED COMPONENTS Core Qml)
     find_package(Qt6CorePrivate ${CONFIGQML_PRIVATE_QT_VERSION} EXACT REQUIRED)
     foreach(component Core CorePrivate Qml)
-        if(NOT Qt6${component}_VERSION VERSION_EQUAL CONFIGQML_PRIVATE_QT_VERSION)
+        if(NOT Qt6${component}_VERSION STREQUAL CONFIGQML_PRIVATE_QT_VERSION)
             message(FATAL_ERROR "Private adapter requires exact matching Qt ${component} ${CONFIGQML_PRIVATE_QT_VERSION}")
         endif()
     endforeach()
@@ -81,6 +81,7 @@ if(CONFIGQML_BUILD_QML)
     target_include_directories(configqml PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:${_configqml_include_dir}>)
     target_compile_options(configqml PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_definitions(configqml PRIVATE CONFIGQML_PRIVATE_QT_VERSION="${CONFIGQML_PRIVATE_QT_VERSION}")
     set_target_properties(configqml PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${_configqml_soversion}
         INSTALL_RPATH "$ORIGIN")
 
@@ -185,7 +186,7 @@ if(BUILD_TESTING)
     target_link_libraries(test_consumer_lifetime PRIVATE configqml::core Qt6::Test)
     add_test(NAME consumer_lifetime COMMAND test_consumer_lifetime)
     if(CONFIGQML_BUILD_QML)
-        find_package(Qt6 6.12 REQUIRED COMPONENTS Quick)
+        find_package(Qt6 ${CONFIGQML_PRIVATE_QT_VERSION} EXACT REQUIRED COMPONENTS Quick)
         find_package(Qt6QmlPrivate ${CONFIGQML_PRIVATE_QT_VERSION} EXACT REQUIRED)
         add_executable(test_qml_generic_primitives tests/test_qml_generic_primitives.cpp)
         target_link_libraries(test_qml_generic_primitives PRIVATE configqml::configqml Qt6::Test)
@@ -355,6 +356,7 @@ if(BUILD_TESTING)
         add_test(NAME private_isolation COMMAND ${CMAKE_COMMAND}
             -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
             -DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -DEXPECTED_QT_VERSION=${Qt6Core_VERSION}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/private_isolation.cmake)
         add_test(NAME qml_lint COMMAND $<TARGET_FILE:Qt6::qmllint>
             ${_configqml_qmllint_args} -I ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_facade.qml)

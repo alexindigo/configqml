@@ -70,10 +70,11 @@ binding writes. Its patched `QBindableInterface` relies on
 `_qt_property_m_value_offset()` layout. The exact-Qt pin covers both private
 surfaces, not just dynamic metadata; a Qt bump must revalidate namespace
 construction, binding setters and preparation/notification order together.
-CMake requires exact Core/CorePrivate/Qml **6.12.0** and installs the recorded build
-identity in `${CMAKE_INSTALL_DATADIR}/configqml/configqml-qt-build.txt`. Rebuild on Qt minor bumps;
-for a new Qt version first update and verify the exact adapter gate, rather than
-pretending a binary built for an old private ABI is compatible. A distribution's
+CMake selects Qt **6.12 or later in the 6.x series** and requires CorePrivate and
+Qml to match the discovered Core version exactly. It installs the build identity
+in `${CMAKE_INSTALL_DATADIR}/configqml/configqml-qt-build.txt`. The adapter
+refuses to access private APIs if the loaded QtCore version differs. Rebuild
+and verify when the Qt version changes, including patch changes. A distribution's
 Qt package dependencies are broader than the library's CMake linkage: Arch's
 qt6-base includes graphics and system D-Bus, and QtQml itself links QtNetwork.
 Core-only linkage does not mean a graphics-free Arch package closure.
@@ -86,8 +87,10 @@ contain the checksum of the archive containing itself: its checksum placeholder
 must be replaced with the published release archive hash in the external AUR
 checkout before publication. Local verification uses a separately hashed archive
 of the release commit, without contacting the unpublished tag.
-The recipe pins qt6-base and qt6-declarative to the adapter's exact Qt version,
-so an incompatible Qt upgrade cannot silently retain the old binary plugin.
+The recipe declares the minimum Qt version in `.SRCINFO` for build dependency
+resolution. It uses the CMake build identity to pin qt6-base and qt6-declarative
+in the resulting package, so a Qt upgrade cannot silently retain an
+incompatible binary plugin.
 
 ## Test timing gates
 

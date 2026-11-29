@@ -704,7 +704,7 @@ private slots:
             ConfigSchema(D::group({{"placements", D::group({{"rows", rows}})},
                                    {"other", D::group({{"n", D::leaf(T::SafeInteger, 0)}})}}));
         o.layers[0].sources[0].prefix = {"placements"};
-        o.layers[0].sources.append({"other", {"other"}, {}});
+        o.layers[0].sources.append(ConfigSource{"other", {"other"}, {}});
         ConfigStore base(baseOptions()), main(o);
         QTRY_COMPARE(base.status(), ConfigStore::Status::Ready);
         QTRY_COMPARE(main.status(), ConfigStore::Status::Ready);
