@@ -424,7 +424,7 @@ private slots:
         for (int i = 0; i < 29; ++i) {
             const auto key = QString("s%1").arg(i);
             sections[key] = D::group({{"a", D::leaf(T::SafeInteger, 0)}});
-            layer.sources.append({key, {key}, {}});
+            layer.sources.append(ConfigSource{key, {key}, {}});
             o.jsonFiles.append(
                 {"user", key, dir.filePath(key + ".json"), true, ConfigWatchMode::Live});
             QVERIFY(writeFile(dir.filePath(key + ".json"), "{\"a\":0}"));

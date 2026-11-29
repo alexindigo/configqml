@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // The sole production translation unit using private Qt API. No private types
-// escape it. Its exact Core/CorePrivate/Qml identity is checked by CMake.
+// escape it. CMake checks the build identity; the adapter checks runtime QtCore.
 #include "configqmlstore.h"
 #include "configconsumer_p.h"
 #include <QtCore/private/qmetaobjectbuilder_p.h>
@@ -173,6 +173,10 @@ private:
 };
 QObject *createConfigNamespace(ConfigQmlStore *store, const ConfigDescriptor &descriptor,
                                const ConfigPath &path, QObject *parent) {
+    if (std::strcmp(qVersion(), CONFIGQML_PRIVATE_QT_VERSION) != 0)
+        qFatal("ConfigQml's private adapter was built for Qt %s, but Qt %s is loaded. "
+               "Rebuild ConfigQml.",
+               CONFIGQML_PRIVATE_QT_VERSION, qVersion());
     return new ConfigNamespace(store, descriptor, path, parent);
 }
 void notifyConfigNamespace(QObject *object, const QList<ConfigPath> &paths) {

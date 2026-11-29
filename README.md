@@ -52,9 +52,15 @@ Bounded [evidence backlogs](docs/strict-files.md) retain acquired bytes across f
 ## Install
 
 Arch Linux package: `qt6-configqml` (AUR).
-It depends on `qt6-base` and `qt6-declarative`, with CMake and make for building.
-Rebuild on Qt minor bumps: the isolated QML metadata adapter uses private QtCore
-API and currently requires exact Qt **6.12.0**. See
+The QML metadata adapter uses private QtCore API. Its binary package requires
+the exact Qt version selected at build time. Rebuild `qt6-configqml` after any
+Qt version change, including patch updates; no new ConfigQml release is needed.
+
+On Arch, if the installed package's old Qt pin blocks `pacman -Syu`, stop apps
+that use ConfigQml, then remove `qt6-configqml` and any packages that require it
+in the same transaction. Review pacman's removal list first. Run
+`sudo pacman -Syu`, then rebuild with `yay -S qt6-configqml --rebuild` and reinstall the
+dependent packages. Do not bypass dependency checks or update just Qt. See
 [distribution](docs/distribution.md) for package layout and compatibility.
 
 From a source archive, inside your build VM:
@@ -173,8 +179,9 @@ container; it does not build or run the project on the laptop. The matching
 CI builds and runs CTest on an Ubuntu VM runner using Qt 6.12.0, including the
 official SDK's matching ICU runtime. The native owner uses no private Qt API and
 does not require Qt Qml (`CONFIGQML_BUILD_QML=OFF`). The dynamic facade's private
-metadata adapter records/checks exact Core/CorePrivate/Qml 6.12.0 at configure
-time and must be rebuilt with matching Qt.
+metadata adapter records the exact matching Core/CorePrivate/Qml version found
+at configure time and refuses to use its private ABI with a different QtCore
+runtime.
 See [RELEASING.md](RELEASING.md) for sanitizer, fresh-prefix and Arch package gates.
 
 ## License

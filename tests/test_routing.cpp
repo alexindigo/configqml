@@ -108,7 +108,7 @@ private slots:
         auto duplicate = user;
         duplicate.id = "other";
         QVERIFY(!ConfigLayers(s, {user, duplicate}).valid());
-        user.sources.append({"all", {}, {}});
+        user.sources.append(ConfigSource{"all", {}, {}});
         QVERIFY(!ConfigLayers(s, {user}).valid());
     }
 };

@@ -173,8 +173,8 @@ URI **ConfigQml 1.0**, target **configqml::configqml**, production dependencies
 QtCore and QtQml (the Arch QtQml binary also links QtNetwork). No Quick/Gui/Widgets/
 DBus/Concurrent production dependency. The private `QMetaObjectBuilder` adapter
 is isolated to `confignamespace.cpp`. Configure requires exact matching Core,
-CorePrivate and Qml **6.12.0** and writes `configqml-qt-build.txt`; update/rebuild
-the adapter deliberately when Qt changes. This is not a public-Qt-only module.
+CorePrivate and Qml from the selected Qt SDK and writes `configqml-qt-build.txt`.
+Rebuild the adapter when Qt changes. This is not a public-Qt-only module.
 
 `ConfigSchema` and `ConfigGroup` accept descriptor children through a default
 QQmlListProperty. A group has a key; `ConfigValue` supplies key, type, default,
