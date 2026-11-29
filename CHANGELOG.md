@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-11-28
+
+### Fixed
+
+Arch users can rebuild ConfigQml after a Qt patch update without waiting for
+a new ConfigQml release. The QML adapter records the Qt version CMake found,
+and the built AUR package requires that exact Qt version. Rebuild instead of
+reusing a binary built for a different private ABI.
+
+- Derive and enforce the exact Qt build identity (`8ea07e4`).
+
+This release also retains the masked record-list fix already shipped in
+0.5.5: a runtime mask only hides the list and no longer exempts the underlying
+value from validation (`46075a7`).
+
 ## [0.5.5] - 2026-11-23
 
 ### Fixed
