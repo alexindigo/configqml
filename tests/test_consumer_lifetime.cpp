@@ -69,9 +69,16 @@ private slots:
         QTRY_COMPARE(store->status(), ConfigStore::Status::Ready);
         auto foreign = ConfigStoreTestAccess::owner(*store);
         QPointer<ConfigWorkerOwner> owner = foreign.get();
+        QPointer<QThread> controller = owner->workerForTest()->thread();
+        bool controllerDestroyedAtJoin = false;
+        QObject observer;
+        connect(owner, &ConfigWorkerOwner::joined, &observer,
+                [&] { controllerDestroyedAtJoin = controller.isNull(); });
         QSignalSpy joined(owner.data(), &ConfigWorkerOwner::joined);
         store.reset();
         QTRY_COMPARE(joined.count(), 1);
+        // The app may never dispatch another event after the join.
+        QVERIFY(controllerDestroyedAtJoin);
         QVERIFY(owner->stopped());
         std::thread([held = std::move(foreign)]() mutable { held.reset(); }).join();
         QVERIFY(owner);
