@@ -3,6 +3,8 @@
 // Process-owned worker lifetime, independent of every consumer QObject.
 #include "configworker_p.h"
 #include <QMutex>
+#include <QThread>
+#include <memory>
 
 namespace configqml {
 class ConfigWorkerOwner : public QObject, public std::enable_shared_from_this<ConfigWorkerOwner> {
@@ -33,7 +35,7 @@ private:
     void receive(const ConfigWorkerPacket &packet);
     mutable QMutex m_mutex;
     ConfigWorker *m_worker;
-    QThread *m_thread;
+    std::unique_ptr<QThread> m_thread;
     QTimer *m_joinTimer;
     QString m_storeId;
     bool m_autoSave;

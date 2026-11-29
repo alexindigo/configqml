@@ -139,19 +139,20 @@ ConfigWorkerOwner::ConfigWorkerOwner(ConfigStoreOptions options, const QString &
     for (const auto &policy : options.recordListPolicies)
         m_policyPaths[policy.policyId] = policy.path;
     auto *applicationThread = QCoreApplication::instance()->thread();
-    m_thread = new QThread;
+    m_thread = std::make_unique<QThread>();
     m_thread->moveToThread(applicationThread);
     m_worker = new ConfigWorker(std::move(options), error);
     m_worker->setOverlayEndpoint(m_endpoint);
-    m_worker->moveToThread(m_thread);
+    m_worker->moveToThread(m_thread.get());
     m_joinTimer = new QTimer(this);
     m_joinTimer->setInterval(1);
     connect(m_joinTimer, &QTimer::timeout, this, &ConfigWorkerOwner::pollJoin);
     connect(m_worker, &ConfigWorker::packetReady, this, &ConfigWorkerOwner::receive,
             Qt::QueuedConnection);
-    connect(m_thread, &QThread::started, m_worker, &ConfigWorker::initialize);
-    connect(m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
-    connect(m_thread, &QThread::finished, this, &ConfigWorkerOwner::pollJoin, Qt::QueuedConnection);
+    connect(m_thread.get(), &QThread::started, m_worker, &ConfigWorker::initialize);
+    connect(m_thread.get(), &QThread::finished, m_worker, &QObject::deleteLater);
+    connect(m_thread.get(), &QThread::finished, this, &ConfigWorkerOwner::pollJoin,
+            Qt::QueuedConnection);
     moveToThread(applicationThread);
 }
 void ConfigWorkerOwner::start() {
@@ -286,6 +287,7 @@ QString ConfigWorkerOwner::description() const {
         .arg(m_prefix);
 }
 void ConfigWorkerOwner::pollJoin() {
+    Q_ASSERT(QThread::currentThread() == thread());
     const auto keepAlive = retain(*this);
     if (!keepAlive)
         return;
@@ -300,7 +302,9 @@ void ConfigWorkerOwner::pollJoin() {
             failed = m_outcome;
     }
     m_joinTimer->stop();
-    m_thread->deleteLater();
+    // The controller lives on this thread. During application teardown there
+    // may be no event loop left to deliver a deferred delete after the join.
+    m_thread.reset();
     if (failed)
         std::fprintf(
             stderr,
