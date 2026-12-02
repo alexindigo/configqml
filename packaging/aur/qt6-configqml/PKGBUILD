@@ -2,7 +2,7 @@
 
 pkgname=qt6-configqml
 _projname=configqml
-pkgver=0.5.6
+pkgver=0.5.7
 pkgrel=1
 pkgdesc="Layered configuration for Qt and QML"
 arch=('x86_64')

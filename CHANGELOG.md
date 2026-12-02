@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-01
+
+### Fixed (2026-11-29)
+
+ConfigQml now destroys the worker thread controller as soon as the worker
+has joined. This prevents a leak during application shutdown, when the event
+loop may stop before a deferred deletion can run.
+
+- Destroy joined worker thread controllers synchronously (`245818d`, PR #21).
+
 ## [0.5.6] - 2026-11-28
 
 ### Fixed
